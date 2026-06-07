@@ -1,0 +1,73 @@
+# Kong DB-less declarative configuration
+# This file configures all routes, services, and plugins
+# Replace JOKE_VM_PRIVATE_IP and SUBMIT_VM_PRIVATE_IP with your actual Azure private IPs
+
+_format_version: "3.0"
+_transform: true
+
+services:
+
+  # Joke microservice — running on VM1
+  - name: joke-service
+    url: http://JOKE_VM_PRIVATE_IP:3000
+    connect_timeout: 5000
+    read_timeout: 10000
+    write_timeout: 10000
+    routes:
+      - name: joke-route
+        paths:
+          - /joke
+        strip_path: false
+        methods:
+          - GET
+      - name: types-from-joke-route
+        paths:
+          - /types
+        strip_path: false
+        methods:
+          - GET
+    plugins:
+      # Rate limiting: max 10 requests per minute per IP to the joke API
+      # Demonstrates the Kong rate-limiting plugin required for Option 3
+      - name: rate-limiting
+        config:
+          minute: 10
+          policy: local
+          error_message: "Rate limit exceeded. You can request at most 10 jokes per minute."
+
+  # Submit microservice — running on VM2
+  - name: submit-service
+    url: http://SUBMIT_VM_PRIVATE_IP:4000
+    connect_timeout: 5000
+    read_timeout: 10000
+    write_timeout: 10000
+    routes:
+      - name: submit-route
+        paths:
+          - /submit
+        strip_path: false
+        methods:
+          - POST
+      - name: submit-docs-route
+        paths:
+          - /docs
+        strip_path: false
+        methods:
+          - GET
+      - name: submit-types-route
+        paths:
+          - /submit/types
+        strip_path: true
+        methods:
+          - GET
+
+  # Joke service static UI — served from VM1
+  - name: joke-ui
+    url: http://JOKE_VM_PRIVATE_IP:3000
+    routes:
+      - name: joke-ui-route
+        paths:
+          - /
+        strip_path: false
+        methods:
+          - GET

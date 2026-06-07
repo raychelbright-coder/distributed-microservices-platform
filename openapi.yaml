@@ -1,0 +1,102 @@
+openapi: 3.0.0
+info:
+  title: CO3404 Submit Service API
+  description: API for submitting jokes to the distributed joke service
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:4000
+    description: Local development
+
+paths:
+  /submit:
+    post:
+      summary: Submit a new joke
+      description: Accepts a new joke and places it on the RabbitMQ queue for ETL processing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - setup
+                - punchline
+                - type
+              properties:
+                setup:
+                  type: string
+                  example: Why did the chicken cross the road?
+                punchline:
+                  type: string
+                  example: To get to the other side!
+                type:
+                  type: string
+                  example: general
+      responses:
+        '201':
+          description: Joke successfully queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Joke submitted successfully and queued for processing
+        '400':
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Queue unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /types:
+    get:
+      summary: Get all joke types
+      description: Returns all joke types from the joke service (or cache if joke service is down)
+      responses:
+        '200':
+          description: List of joke types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    name:
+                      type: string
+                      example: general
+        '503':
+          description: Joke service unavailable and no cache
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /docs:
+    get:
+      summary: OpenAPI documentation
+      description: Returns this Swagger UI documentation page
+      responses:
+        '200':
+          description: Swagger UI HTML page
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Error description

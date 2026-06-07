@@ -1,0 +1,17 @@
+{
+  "name": "submit-service",
+  "version": "1.0.0",
+  "description": "CO3404 Submit Microservice",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "amqplib": "^0.10.3",
+    "swagger-ui-express": "^5.0.0",
+    "yamljs": "^0.3.0",
+    "dotenv": "^16.3.1",
+    "node-fetch": "^2.7.0"
+  }
+}
